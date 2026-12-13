@@ -90,3 +90,23 @@ CREATE TABLE IF NOT EXISTS ceo_contacts (
     message     TEXT,
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Invitation-link RSVP for the January 2027 conference.
+CREATE TABLE IF NOT EXISTS conference_rsvps (
+    id VARCHAR(32) PRIMARY KEY,
+    event_id VARCHAR(40) NOT NULL,
+    request_key VARCHAR(36) NOT NULL,
+    full_name VARCHAR(120) NOT NULL,
+    organisation VARCHAR(160) NOT NULL,
+    designation VARCHAR(120) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(24) NOT NULL,
+    city_district VARCHAR(120) NOT NULL,
+    attendance VARCHAR(16) NOT NULL,
+    invitation_confirmed SMALLINT NOT NULL DEFAULT 1,
+    consent_version VARCHAR(40) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (event_id, request_key),
+    UNIQUE (event_id, email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#082d40">
+  <title>Conference RSVP · HUManity Foundation</title>
+  <meta name="description" content="Invited guests: respond to your invitation to the Telangana Stakeholder Conference for Child Care Institutions on 10 January 2027.">
+  <link rel="icon" href="/manus-storage/Logos-2_1766126722043_d1980132.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./rsvp.css?v=20261213">
+  <script src="./rsvp.js?v=20261213" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#rsvp">Skip to RSVP</a>
+  <header class="page-header">
+    <a class="brand" href="/" aria-label="HUManity Foundation — main website">
+      <img src="/manus-storage/Logos-2_1766126722043_d1980132.png" width="160" height="60" alt="HUManity Foundation">
+    </a>
+    <span class="invitation-badge"><span aria-hidden="true">✦</span> BY INVITATION</span>
+  </header>
+
+  <main class="invitation-layout">
+    <section class="conference-panel" aria-labelledby="conference-title">
+      <div class="panel-content">
+        <p class="eyebrow"><span></span> A SHARED RESPONSIBILITY. A SHARED FUTURE.</p>
+        <h1 id="conference-title">Telangana<br><span>Stakeholder<br> Conference</span></h1>
+        <p class="conference-subtitle">for Child Care Institutions</p>
+        <div class="event-meta">
+          <div class="date-tile"><strong>10</strong><span>JAN 2027</span></div>
+          <div><strong>Sunday, 10 January 2027</strong><span>Hyderabad, Telangana</span></div>
+        </div>
+        <p class="invitation-copy">Your experience belongs<br> in this conversation.</p>
+        <p class="purpose">Join fellow stakeholders to strengthen care, build partnerships, and shape a better future for children in Child Care Institutions.</p>
+        <p class="venue-note">Please refer to your invitation for venue and programme details.</p>
+        <a class="mobile-rsvp" href="#rsvp">Respond to your invitation <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <span class="illustration-halo"></span>
+        <img src="/assets/homepage-conference/conference-silhouette-1200.webp" srcset="/assets/homepage-conference/conference-silhouette-640.webp 640w, /assets/homepage-conference/conference-silhouette-1200.webp 1200w" sizes="(max-width: 760px) 0px, 600px" width="1200" height="800" alt="">
+        <span class="illustration-caption">MANY VOICES. ONE PURPOSE.</span>
+      </div>
+    </section>
+
+    <section class="rsvp-panel" id="rsvp" aria-labelledby="rsvp-title">
+      <div id="form-view">
+        <p class="eyebrow dark-eyebrow">YOUR INVITATION · YOUR RESPONSE</p>
+        <h2 id="rsvp-title">Please RSVP</h2>
+        <p class="form-intro">Let us know if you can join us. It only takes a minute.</p>
+        <noscript><p class="form-error">Please enable JavaScript to submit this form, or email <a href="mailto:contact@humanityorg.foundation">contact@humanityorg.foundation</a> to RSVP.</p></noscript>
+        <form id="rsvp-form">
+          <fieldset class="attendance-field">
+            <legend>Will you be joining us? <span aria-hidden="true">*</span></legend>
+            <div class="attendance-options">
+              <label><input type="radio" name="attendance" value="attending" required><span><b>Yes, I’ll be there</b><small>Confirm my attendance</small></span></label>
+              <label><input type="radio" name="attendance" value="declined" required><span><b>Unable to attend</b><small>Send my regrets</small></span></label>
+            </div>
+          </fieldset>
+          <div class="fields-grid">
+            <div class="field full"><label for="full-name">Full name <span aria-hidden="true">*</span></label><input id="full-name" name="fullName" autocomplete="name" maxlength="120" required></div>
+            <div class="field full"><label for="organisation">Organisation / institution <span aria-hidden="true">*</span></label><input id="organisation" name="organisation" autocomplete="organization" maxlength="160" required aria-describedby="organisation-help"><small id="organisation-help">Use “Independent” if applicable.</small></div>
+            <div class="field full"><label for="designation">Designation / role <span class="optional">(optional)</span></label><input id="designation" name="designation" autocomplete="organization-title" maxlength="120"></div>
+            <div class="field"><label for="email">Email address <span aria-hidden="true">*</span></label><input id="email" type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
+            <div class="field"><label for="phone">Mobile number <span aria-hidden="true">*</span></label><input id="phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="24" pattern="[+0-9\(\)\-\s]{10,24}" placeholder="+91" required aria-describedby="phone-help"><small id="phone-help">Include country code if outside India.</small></div>
+            <div class="field full"><label for="city-district">City / district <span aria-hidden="true">*</span></label><input id="city-district" name="cityDistrict" autocomplete="address-level2" maxlength="120" required></div>
+          </div>
+          <div class="website-field" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" autocomplete="off" tabindex="-1"></div>
+          <label class="consent"><input id="invitation-confirmed" name="invitationConfirmed" type="checkbox" required><span>I have been invited and agree to be contacted by HUManity about this conference. <span aria-hidden="true">*</span></span></label>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <button class="primary-button" id="submit-rsvp" type="submit" disabled><span>Save my RSVP</span><span aria-hidden="true">↗</span></button>
+          <div class="connection-status"><p id="connection-status" role="status">Connecting to the RSVP form…</p><button id="retry-connection" type="button" hidden>Try connecting again</button></div>
+          <p class="privacy-note">Your details will be used to manage your RSVP and share conference updates. <a href="/privacy" target="_blank" rel="noopener">Privacy policy<span class="sr-only"> (opens in a new tab)</span></a></p>
+        </form>
+      </div>
+
+      <div id="confirmation" class="confirmation" hidden>
+        <div class="confirmation-mark" aria-hidden="true">✓</div>
+        <p class="eyebrow dark-eyebrow">RESPONSE RECEIVED</p>
+        <h2 id="confirmation-title" tabindex="-1">Thank you for your RSVP.</h2>
+        <p id="confirmation-message"></p>
+        <dl class="confirmation-details">
+          <div><dt>Guest</dt><dd id="confirmed-name"></dd></div>
+          <div><dt>Organisation / institution</dt><dd id="confirmed-organisation"></dd></div>
+          <div><dt>Your response</dt><dd id="confirmed-attendance"></dd></div>
+          <div><dt>RSVP reference</dt><dd id="confirmed-reference"></dd></div>
+          <div><dt>Conference</dt><dd>10 January 2027 · Hyderabad</dd></div>
+        </dl>
+        <p class="confirmation-note">Keep this confirmation for your records. Your invitation has the venue and programme details.</p>
+        <button id="save-confirmation" type="button" class="primary-button">Save / print confirmation <span aria-hidden="true">↓</span></button>
+        <button id="edit-rsvp" type="button" class="secondary-button">Edit my RSVP</button>
+        <p class="privacy-note">To make changes after leaving this page, contact <a href="mailto:contact@humanityorg.foundation">contact@humanityorg.foundation</a> with your reference.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer"><p>Every child deserves care. Every voice can help.</p><span>Need help? <a href="mailto:contact@humanityorg.foundation">contact@humanityorg.foundation</a></span></footer>
+</body>
+</html>

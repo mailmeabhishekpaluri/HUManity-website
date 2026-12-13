@@ -28,12 +28,15 @@ if (!isset($_SESSION['admin'])) { ?>
 </div></body></html>
 <?php exit; }
 
-$allowed_tables = ['donations','donation_payments','volunteer_applications','childhood_allies','contact_messages','corporate_partnerships','partnership_inquiries','ceo_contacts'];
+$allowed_tables = ['donations','donation_payments','volunteer_applications','childhood_allies','contact_messages','corporate_partnerships','partnership_inquiries','ceo_contacts','conference_rsvps'];
 $db = getDB();
 require_once __DIR__.'/api/donations/donation-records.php';
 require_once __DIR__.'/api/donations/donation-admin.php';
 require_once __DIR__.'/api/donations/donation-webhook.php';
 donationEnsureSchema($db);
+require_once __DIR__.'/api/conference/records.php';
+conferenceEnsureSchema($db);
+$conferenceRows=conferenceAdminRows($db);
 header('Cache-Control: no-store');
 if(empty($_SESSION['donation_csrf']))$_SESSION['donation_csrf']=bin2hex(random_bytes(32));
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['sync_donation'])){
@@ -54,6 +57,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['sync_donation'])){
 }
 $donationRows=donationAdminRows($db);
 $paymentRows=donationAdminPayments($db);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['delete_table'] ?? '') === 'conference_rsvps' || ($_POST['delete_all_table'] ?? '') === 'conference_rsvps')) {
+    if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['donation_csrf'], $_POST['csrf'])) { http_response_code(403); exit('Invalid request'); }
+}
 
 // ── Delete selected rows ─────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_ids'], $_POST['delete_table'])) {
@@ -77,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_all_table'])) 
 if (isset($_GET['export'])) {
     $table = $_GET['export'];
     if (!in_array($table, $allowed_tables)) exit('Invalid');
-    $rows = $table==='donations'?$donationRows:($table==='donation_payments'?$paymentRows:$db->query("SELECT * FROM `$table` ORDER BY created_at DESC")->fetchAll());
+    $rows = $table==='donations'?$donationRows:($table==='donation_payments'?$paymentRows:($table==='conference_rsvps'?$conferenceRows:$db->query("SELECT * FROM `$table` ORDER BY created_at DESC")->fetchAll()));
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="' . $table . '_' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
@@ -92,6 +99,7 @@ if (!in_array($active, $allowed_tables)) $active = 'donations';
 $tables = [
     'donations'              => 'Donations',
     'donation_payments'      => 'Payment History',
+    'conference_rsvps'       => 'Conference RSVPs',
     'volunteer_applications' => 'Volunteers',
     'childhood_allies'       => 'Childhood Allies',
     'contact_messages'       => 'Contact',
@@ -103,7 +111,7 @@ $tables = [
 $counts = [];
 foreach ($tables as $t => $l) $counts[$t] = $t==='donations'?count($donationRows):($t==='donation_payments'?count($paymentRows):$db->query("SELECT COUNT(*) FROM `$t`")->fetchColumn());
 
-$rows = $active==='donations'?$donationRows:($active==='donation_payments'?$paymentRows:$db->query("SELECT * FROM `$active` ORDER BY created_at DESC")->fetchAll());
+$rows = $active==='donations'?$donationRows:($active==='donation_payments'?$paymentRows:($active==='conference_rsvps'?$conferenceRows:$db->query("SELECT * FROM `$active` ORDER BY created_at DESC")->fetchAll()));
 $cols = $rows ? array_keys($rows[0]) : [];
 ?>
 <!DOCTYPE html>
@@ -189,6 +197,13 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <p style="color:#94a3b8;font-size:13px;line-height:1.7;margin-bottom:18px;">Main-page and HCCF donations are shown together. Received amounts are payments collected, less recorded refunds. Yearly commitments include future monthly instalments and are not money received. Payment History lists each recorded instalment separately.</p>
     <?php if(!getenv('CCI_RAZORPAY_WEBHOOK_SECRET')): ?><p style="color:#fbbf24;font-size:13px;line-height:1.7;margin-bottom:18px;">Automatic renewal updates need the Razorpay webhook connection. Until it is configured, use Sync payments to refresh a donation from Razorpay. Set CCI_RAZORPAY_WEBHOOK_SECRET on the server and use the matching secret for the webhook at /backend/api/donations/cci-fund.php?action=webhook.</p><?php endif; ?>
   <?php endif; ?>
+  <?php if ($active === 'conference_rsvps'): ?>
+    <p style="color:#cbd5e1;font-size:14px;line-height:1.8;margin-bottom:18px;"><strong>Telangana Stakeholder Conference · 10 January 2027</strong><br>
+      Attending: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='attending')) ?> &nbsp;·&nbsp;
+      Unable to attend: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='declined')) ?> &nbsp;·&nbsp;
+      Total responses: <?= count($conferenceRows) ?><br><small>Invitees confirm they received an invitation. The unlisted link does not verify identity or invitation ownership. Timestamps are UTC.</small>
+    </p>
+  <?php endif; ?>
   <div class="toolbar">
     <div class="toolbar-left">
       Showing <strong><?= count($rows) ?></strong> <?= $tables[$active] ?> records &nbsp;·&nbsp; <?= date('d M Y, H:i:s') ?>
@@ -209,7 +224,7 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <div class="empty">No records yet</div>
   <?php else: ?>
     <form method="POST" id="deleteForm">
-      <?php if($active==='donations'): ?><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>"><?php endif; ?>
+      <?php if(in_array($active,['donations','conference_rsvps'],true)): ?><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>"><?php endif; ?>
       <input type="hidden" name="delete_table" value="<?= $active ?>">
       <div class="table-wrap">
         <table>
@@ -255,6 +270,7 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <div class="modal-btns">
       <button class="m-cancel" onclick="document.getElementById('deleteAllModal').classList.remove('show')">Cancel</button>
       <form method="POST" style="display:inline">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>">
         <input type="hidden" name="delete_all_table" value="<?= $active ?>">
         <button type="submit" class="m-confirm">Yes, Delete All</button>
       </form>
