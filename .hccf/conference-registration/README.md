@@ -19,3 +19,5 @@ Profile/photo sources:
 - Shruti Ojha role: https://www.telangana.gov.in/contacts/secretariat/ ; portrait: https://gadwal.telangana.gov.in/district-magistrate-profile/
 - Anshu Gupta and Goonj logo: https://goonj.org/governing-body/
 - Naghma Abidi role and portrait: https://www.isdm.org.in/our-people/naghma-abidi
+
+Portraits replaced with the organiser-provided portrait-comparison.pdf images, extracted without re-encoding. Group image retained as an available asset; individual cards used for responsive display. Speaker labels and WhatsApp invitation copy follow organiser instructions. Badrinath's short career description is supported by https://alumni.kluniversity.in/events/event/296574.dz ; longer biography awaits organiser profile.
