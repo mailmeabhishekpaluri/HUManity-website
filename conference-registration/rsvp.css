@@ -19,3 +19,5 @@
 .guest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.guest-card{flex-direction:column}.guest-portrait{width:100%;height:auto;aspect-ratio:1;object-fit:cover}@media(max-width:1100px){.guest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.guest-grid{grid-template-columns:1fr}.guest-card{flex-direction:row}.guest-portrait{width:90px;height:100px;aspect-ratio:auto}}
 
 .resource-partner{display:flex;align-items:center;gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid #ffffff26}.resource-partner>span{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#d0dfe7}.resource-partner img{width:110px;height:71px;object-fit:contain;background:white;border-radius:8px;padding:7px}
+
+.district-highlight{margin:24px 0 0;padding:15px 18px;background:#ffffff09;border-left:3px solid var(--amber);border-radius:0 8px 8px 0}.district-highlight strong{display:block;font:700 18px/1.5 Montserrat,sans-serif;color:var(--amber)}.district-highlight span{display:block;font-size:13px;color:#e2edf3;margin-top:3px}@media(max-width:420px){.district-highlight strong{font-size:16px}}
