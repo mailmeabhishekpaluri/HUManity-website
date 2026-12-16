@@ -39,6 +39,25 @@ conferenceEnsureSchema($db);
 $conferenceRows=conferenceAdminRows($db);
 header('Cache-Control: no-store');
 if(empty($_SESSION['donation_csrf']))$_SESSION['donation_csrf']=bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['earlier_rsvp'])) {
+    if (!hash_equals($_SESSION['donation_csrf'],(string)($_POST['csrf']??''))) exit('Invalid request');
+    require_once __DIR__.'/api/conference/notifications.php';
+    $results=[];
+    foreach ($conferenceRows as $row) {
+        if ($row['event_id']!==CONFERENCE_EVENT || $row['created_at']>'2026-12-16 14:22:36' || $row['attendance']!=='attending') continue;
+        $data=$row+['fullName'=>$row['full_name'],'cityDistrict'=>$row['city_district']];
+        $_SESSION['earlier'][$row['id']] ??= [];
+        $sent=conferenceNotifications($row,$data,$_SESSION['earlier'][$row['id']],function($message,$key){
+            usleep(1100000);
+            foreach (['html','text'] as $field) if(isset($message[$field])) $message[$field]=str_replace('Your calendar invitation will arrive separately.','',$message[$field]);
+            $message['subject']=str_replace('New conference RSVP','Earlier conference RSVP',$message['subject']);
+            return conferenceSend($message,$key);
+        });
+        $results[]='Guest '.($sent['confirmation']?'accepted':'failed').' / organiser '.($sent['organiser']?'accepted':'failed');
+    }
+    $_SESSION['earlier_result']=implode(' · ',$results);
+    header('Location: ?tab=conference_rsvps');exit;
+}
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['sync_donation'])){
     if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['donation_csrf'],$_POST['csrf'])){http_response_code(403);exit('Invalid request');}
     $parts=explode(':',(string)$_POST['sync_donation'],2);
@@ -198,6 +217,9 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <?php if(!getenv('CCI_RAZORPAY_WEBHOOK_SECRET')): ?><p style="color:#fbbf24;font-size:13px;line-height:1.7;margin-bottom:18px;">Automatic renewal updates need the Razorpay webhook connection. Until it is configured, use Sync payments to refresh a donation from Razorpay. Set CCI_RAZORPAY_WEBHOOK_SECRET on the server and use the matching secret for the webhook at /backend/api/donations/cci-fund.php?action=webhook.</p><?php endif; ?>
   <?php endif; ?>
   <?php if ($active === 'conference_rsvps'): ?>
+    <?php if(isset($_SESSION['earlier_result'])): ?><p><?= htmlspecialchars($_SESSION['earlier_result']) ?></p>
+    <?php else: ?><form method="post"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>"><button class="btn btn-refresh" name="earlier_rsvp" value="1">Send earlier RSVP emails</button></form><?php endif; ?>
+
     <p style="color:#cbd5e1;font-size:14px;line-height:1.8;margin-bottom:18px;"><strong>Telangana Stakeholder Conference · 10 January 2027</strong><br>
       Attending: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='attending')) ?> &nbsp;·&nbsp;
       Unable to attend: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='declined')) ?> &nbsp;·&nbsp;
