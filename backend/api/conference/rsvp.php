@@ -56,6 +56,14 @@ try {
     }
     $saved = conferenceSave($db, $data, $_SESSION['editable']);
     $_SESSION['editable'][$data['requestKey']] = $saved['id'];
+    try {
+        require_once __DIR__.'/calendar.php';
+        $id=$saved['id'];
+        $_SESSION['invites'][$id] ??= [];
+        $saved['calendar']=conferenceInvite($id,$data,$_SESSION['invites'][$id]);
+    } catch (Throwable $e) {
+        $saved['calendar']='failed';
+    }
     unset($saved['id']);
     conferenceReply(['success'=>true] + $saved);
 } catch (InvalidArgumentException $error) {

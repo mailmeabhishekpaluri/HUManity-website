@@ -68,6 +68,9 @@
       document.querySelector('#confirmed-reference').textContent = result.reference;
       document.querySelector('#confirmation-title').textContent = attending ? 'We look forward to welcoming you.' : 'Thank you for letting us know.';
       document.querySelector('#confirmation-message').textContent = attending ? 'Your attendance has been recorded. Thank you for being part of this conversation for children.' : 'Your response has been recorded. We appreciate you taking the time to reply.';
+      document.querySelector('#calendar-links').hidden = !attending;
+      if (result.calendar === 'failed') document.querySelector('#confirmation-message').textContent += ' We could not confirm the calendar email. Please use the links below if attending, or contact HUManity for help.';
+      else if (attending && result.calendar === 'sent') document.querySelector('#confirmation-message').textContent += ' Check your email for your private calendar invitation. The afternoon workshop is optional.';
       document.querySelector('#form-view').hidden = true;
       document.querySelector('#confirmation').hidden = false;
       document.querySelector('#rsvp').setAttribute('aria-labelledby', 'confirmation-title');
