@@ -64,6 +64,15 @@ try {
     } catch (Throwable $e) {
         $saved['calendar']='failed';
     }
+    try {
+        require_once __DIR__.'/notifications.php';
+        $_SESSION['mail'][$saved['id']] ??= [];
+        $sent=conferenceNotifications($saved,$data,$_SESSION['mail'][$saved['id']]);
+        $saved['confirmation']=$sent['confirmation'];
+    } catch (Throwable $error) {
+        $saved['confirmation']=false;
+        error_log('Conference notification failed: '.$saved['reference']);
+    }
     unset($saved['id']);
     conferenceReply(['success'=>true] + $saved);
 } catch (InvalidArgumentException $error) {

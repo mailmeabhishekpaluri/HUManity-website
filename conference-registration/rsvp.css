@@ -21,3 +21,7 @@
 .resource-partner{display:flex;align-items:center;gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid #ffffff26}.resource-partner>span{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#d0dfe7}.resource-partner img{width:110px;height:71px;object-fit:contain;background:white;border-radius:8px;padding:7px}
 
 .district-highlight{margin:24px 0 0;padding:15px 18px;background:#ffffff09;border-left:3px solid var(--amber);border-radius:0 8px 8px 0}.district-highlight strong{display:block;font:700 18px/1.5 Montserrat,sans-serif;color:var(--amber)}.district-highlight span{display:block;font-size:13px;color:#e2edf3;margin-top:3px}@media(max-width:420px){.district-highlight strong{font-size:16px}}
+
+.floating-invite{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;padding:12px 18px;background:#126345;color:white;font-weight:700;font-size:14px;text-decoration:none;border-radius:32px;box-shadow:0 4px 18px #082d4033}
+@media screen{body{padding-bottom:80px}html{scroll-padding-bottom:90px}body:has(input:focus) .floating-invite{display:none}}
+@media print{.floating-invite{display:none}}

@@ -12,7 +12,7 @@
 
   async function request(options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 35000);
     try {
       const response = await fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', ...options, signal: controller.signal });
       const result = await response.json();
@@ -69,6 +69,7 @@
       document.querySelector('#confirmation-title').textContent = attending ? 'We look forward to welcoming you.' : 'Thank you for letting us know.';
       document.querySelector('#confirmation-message').textContent = attending ? 'Your attendance has been recorded. Thank you for being part of this conversation for children.' : 'Your response has been recorded. We appreciate you taking the time to reply.';
       document.querySelector('#calendar-links').hidden = !attending;
+      if (result.confirmation === false) document.querySelector('#confirmation-message').textContent += ' We couldn’t send your confirmation email. Please save your reference below.';
       if (result.calendar === 'failed') document.querySelector('#confirmation-message').textContent += ' We could not confirm the calendar email. Please use the links below if attending, or contact HUManity for help.';
       else if (attending && result.calendar === 'sent') document.querySelector('#confirmation-message').textContent += ' Check your email for your private calendar invitation. The afternoon workshop is optional.';
       document.querySelector('#form-view').hidden = true;
