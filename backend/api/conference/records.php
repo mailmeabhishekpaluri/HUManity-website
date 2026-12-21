@@ -42,7 +42,8 @@ function conferenceValidate(array $body): array {
     $data['eventId'] = $body['eventId'] ?? CONFERENCE_EVENT;
     if (!is_string($data['eventId']) || !in_array($data['eventId'], [CONFERENCE_EVENT, 'telangana-cci-department-2027'], true)) throw new InvalidArgumentException('Please refresh the page and try again.');
     foreach (['fullName'=>120, 'organisation'=>160, 'designation'=>120, 'email'=>254, 'phone'=>24, 'cityDistrict'=>120] as $key=>$limit) {
-        $data[$key] = conferenceField($body, $key, $limit, $key !== 'designation');
+        $required = $key !== 'designation' && !($key === 'organisation' && $data['eventId'] === 'telangana-cci-department-2027');
+        $data[$key] = conferenceField($body, $key, $limit, $required);
     }
     if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Please enter a valid email address.');
     $data['email'] = strtolower($data['email']);
