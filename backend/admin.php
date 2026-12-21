@@ -37,6 +37,7 @@ donationEnsureSchema($db);
 require_once __DIR__.'/api/conference/records.php';
 conferenceEnsureSchema($db);
 $conferenceRows=conferenceAdminRows($db);
+$departmentRows=array_values(array_filter($conferenceRows, fn($r)=>$r['event_id']==='telangana-cci-department-2027'));
 header('Cache-Control: no-store');
 if(empty($_SESSION['donation_csrf']))$_SESSION['donation_csrf']=bin2hex(random_bytes(32));
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['sync_donation'])){
@@ -201,7 +202,7 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <p style="color:#cbd5e1;font-size:14px;line-height:1.8;margin-bottom:18px;"><strong>Telangana Stakeholder Conference · 10 January 2027</strong><br>
       Attending: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='attending')) ?> &nbsp;·&nbsp;
       Unable to attend: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='declined')) ?> &nbsp;·&nbsp;
-      Total responses: <?= count($conferenceRows) ?><br><small>Invitees confirm they received an invitation. The unlisted link does not verify identity or invitation ownership. Timestamps are UTC.</small>
+      Total responses: <?= count($conferenceRows) ?> &nbsp;·&nbsp; Department invitation responses: <?= count($departmentRows) ?><br><small>Invitees confirm they received an invitation. The unlisted link does not verify identity or invitation ownership. Timestamps are UTC.</small>
     </p>
   <?php endif; ?>
   <div class="toolbar">

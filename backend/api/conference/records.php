@@ -39,6 +39,8 @@ function conferenceField(array $body, string $key, int $max, bool $required = tr
 
 function conferenceValidate(array $body): array {
     $data = [];
+    $data['eventId'] = $body['eventId'] ?? CONFERENCE_EVENT;
+    if (!is_string($data['eventId']) || !in_array($data['eventId'], [CONFERENCE_EVENT, 'telangana-cci-department-2027'], true)) throw new InvalidArgumentException('Please refresh the page and try again.');
     foreach (['fullName'=>120, 'organisation'=>160, 'designation'=>120, 'email'=>254, 'phone'=>24, 'cityDistrict'=>120] as $key=>$limit) {
         $data[$key] = conferenceField($body, $key, $limit, $key !== 'designation');
     }
@@ -60,7 +62,7 @@ function conferenceSave(PDO $db, array $data, array $editable): array {
     $db->beginTransaction();
     try {
         $find = $db->prepare('SELECT id FROM conference_rsvps WHERE event_id=? AND request_key=?');
-        $find->execute([CONFERENCE_EVENT, $data['requestKey']]);
+        $find->execute([$data['eventId'], $data['requestKey']]);
         $id = $find->fetchColumn();
         $now = gmdate('Y-m-d H:i:s');
         $values = [$data['fullName'], $data['organisation'], $data['designation'], $data['email'], $data['phone'], $data['cityDistrict'], $data['attendance'], CONFERENCE_CONSENT, $now];
@@ -71,7 +73,7 @@ function conferenceSave(PDO $db, array $data, array $editable): array {
         } else {
             $id = bin2hex(random_bytes(16));
             $statement = $db->prepare('INSERT INTO conference_rsvps (full_name,organisation,designation,email,phone,city_district,attendance,consent_version,updated_at,id,event_id,request_key,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
-            $statement->execute([...$values, $id, CONFERENCE_EVENT, $data['requestKey'], $now]);
+            $statement->execute([...$values, $id, $data['eventId'], $data['requestKey'], $now]);
         }
         $db->commit();
         return ['id'=>$id, 'reference'=>'HCCF27-' . strtoupper(substr($id, 0, 10)), 'attendance'=>$data['attendance']];
