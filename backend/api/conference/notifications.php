@@ -36,23 +36,48 @@ HTML;
     $inviteText = $invite ? "\nInvite someone on WhatsApp: $invite" : '';
     $guestText = "Dear ".$data['fullName'].",\n$copy\n$title\nSunday, 10 January 2027, $scheduleText\nT-Works, Raidurgam, Hyderabad\n$map\nReference: $ref$inviteText\nHUManity Foundation";
     $guest=['from'=>$from,'to'=>[$data['email']],'subject'=>$heading.' | HUManity Foundation · 10 January 2027','html'=>$html,'text'=>$guestText];
-    $adminTab=$isDepartment?'department_rsvps':'conference_rsvps';
-    $admin=['from'=>$from,'to'=>[RSVP_HOST],'subject'=>($isDepartment?'New department invitation RSVP':'New conference RSVP')." · $status · $ref",
-        'text'=>"$title\n$status · $ref\n".implode("\n",[$data['fullName'],$data['organisation'],$data['designation'],$data['cityDistrict'],$data['email'],$data['phone']])."\n\n$base/backend/admin.php?tab=$adminTab"];
-    $state['admin'] ??= $admin;
-    $identity=hash('sha256',$data['email'].'|'.$status);
-    if (($state['identity']??null)!==$identity) {
-        $state['identity']=$identity;
-        $state['version']=($state['version']??0)+1;
-        $state['guest']=$guest;
+    $adminTab = $isDepartment ? 'department_rsvps' : 'conference_rsvps';
+    $invitationType = $isDepartment ? 'Department invitation' : 'Partner invitation';
+    $admin = [
+        'from' => $from,
+        'to' => [RSVP_HOST, 'abhishek@humanityorg.foundation'],
+        'subject' => "New $invitationType RSVP · $status · $ref",
+        'text' => "$title\n$invitationType · $status\nReference: $ref\n\n" .
+            "Name: {$data['fullName']}\nOrganisation: {$data['organisation']}\n" .
+            "Role: {$data['designation']}\nDistrict / city: {$data['cityDistrict']}\n" .
+            "Email: {$data['email']}\nPhone: {$data['phone']}\n\n" .
+            "View responses: $base/backend/admin.php?tab=$adminTab",
+    ];
+    // Notify the organiser for new or changed responses, without duplicating an identical retry.
+    $adminIdentity = hash('sha256', $admin['text']);
+    if (($state['adminIdentity'] ?? null) !== $adminIdentity) {
+        $state['adminIdentity'] = $adminIdentity;
+        $state['adminVersion'] = ($state['adminVersion'] ?? 0) + 1;
+        $state['admin'] = $admin;
+        if ($state['adminVersion'] > 1) {
+            $state['admin']['subject'] = "Updated $invitationType RSVP · $status · $ref";
+        }
     }
-    foreach (['guest','admin'] as $kind) {
-        if ($state[$kind]===true) continue;
-        $key='rsvp-'.$saved['id'].'-'.$kind.($kind==='guest'?'-'.$state['version']:'');
-        if ($kind==='admin' && $send==='conferenceSend') usleep(1100000);
+    $identity = hash('sha256', $data['email'].'|'.$status);
+    if (($state['identity'] ?? null) !== $identity) {
+        $state['identity'] = $identity;
+        $state['version'] = ($state['version'] ?? 0) + 1;
+        $state['guest'] = $guest;
+    }
+    // Send organiser alerts first. Space provider calls after the separate calendar invite.
+    foreach (['admin','guest'] as $kind) {
+        if ($state[$kind] === true) continue;
+        $version = $kind === 'admin' ? $state['adminVersion'] : $state['version'];
+        $key = 'rsvp-'.$saved['id'].'-'.$kind.'-'.$version;
+        if ($send === 'conferenceSend') usleep(1100000);
         try {
-            if ($send($state[$kind],$key)) { $state[$kind]=true; continue; }
-        } catch (Throwable $error) {}
+            if ($send($state[$kind], $key)) {
+                $state[$kind] = true;
+                continue;
+            }
+        } catch (Throwable $error) {
+            // A failed send must not prevent the other notification from being attempted.
+        }
         error_log("Conference email failed: $kind $ref");
     }
     return ['confirmation'=>$state['guest']===true,'organiser'=>$state['admin']===true];
