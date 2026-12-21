@@ -28,7 +28,7 @@ if (!isset($_SESSION['admin'])) { ?>
 </div></body></html>
 <?php exit; }
 
-$allowed_tables = ['donations','donation_payments','volunteer_applications','childhood_allies','contact_messages','corporate_partnerships','partnership_inquiries','ceo_contacts','conference_rsvps'];
+$allowed_tables = ['donations','donation_payments','volunteer_applications','childhood_allies','contact_messages','corporate_partnerships','partnership_inquiries','ceo_contacts','conference_rsvps','department_rsvps'];
 $db = getDB();
 require_once __DIR__.'/api/donations/donation-records.php';
 require_once __DIR__.'/api/donations/donation-admin.php';
@@ -59,7 +59,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['sync_donation'])){
 $donationRows=donationAdminRows($db);
 $paymentRows=donationAdminPayments($db);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['delete_table'] ?? '') === 'conference_rsvps' || ($_POST['delete_all_table'] ?? '') === 'conference_rsvps')) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['delete_table'] ?? $_POST['delete_all_table'] ?? ''), ['conference_rsvps','department_rsvps'], true)) {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['donation_csrf'], $_POST['csrf'])) { http_response_code(403); exit('Invalid request'); }
 }
 
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['delete_table'] ?? '') ===
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_ids'], $_POST['delete_table'])) {
     $table = $_POST['delete_table'];
     $ids   = $_POST['delete_ids'];
-    if (in_array($table, $allowed_tables) && !in_array($table,['donations','donation_payments'],true) && is_array($ids) && count($ids)) {
+    if (in_array($table, $allowed_tables) && !in_array($table,['donations','donation_payments','department_rsvps'],true) && is_array($ids) && count($ids)) {
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $db->prepare("DELETE FROM `$table` WHERE id IN ($placeholders)")->execute($ids);
     }
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_ids'], $_POST[
 // ── Delete all ───────────────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_all_table'])) {
     $table = $_POST['delete_all_table'];
-    if (in_array($table, $allowed_tables) && !in_array($table,['donations','donation_payments'],true)) $db->exec("DELETE FROM `$table`");
+    if (in_array($table, $allowed_tables) && !in_array($table,['donations','donation_payments','department_rsvps'],true)) $db->exec("DELETE FROM `$table`");
     header('Location: ?tab=' . $table); exit;
 }
 
@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_all_table'])) 
 if (isset($_GET['export'])) {
     $table = $_GET['export'];
     if (!in_array($table, $allowed_tables)) exit('Invalid');
-    $rows = $table==='donations'?$donationRows:($table==='donation_payments'?$paymentRows:($table==='conference_rsvps'?$conferenceRows:$db->query("SELECT * FROM `$table` ORDER BY created_at DESC")->fetchAll()));
+    $rows = $table==='donations'?$donationRows:($table==='donation_payments'?$paymentRows:($table==='conference_rsvps'?$conferenceRows:($table==='department_rsvps'?$departmentRows:$db->query("SELECT * FROM `$table` ORDER BY created_at DESC")->fetchAll())));
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="' . $table . '_' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
@@ -101,6 +101,7 @@ $tables = [
     'donations'              => 'Donations',
     'donation_payments'      => 'Payment History',
     'conference_rsvps'       => 'Conference RSVPs',
+    'department_rsvps'      => 'Department RSVPs',
     'volunteer_applications' => 'Volunteers',
     'childhood_allies'       => 'Childhood Allies',
     'contact_messages'       => 'Contact',
@@ -110,9 +111,9 @@ $tables = [
 ];
 
 $counts = [];
-foreach ($tables as $t => $l) $counts[$t] = $t==='donations'?count($donationRows):($t==='donation_payments'?count($paymentRows):$db->query("SELECT COUNT(*) FROM `$t`")->fetchColumn());
+foreach ($tables as $t => $l) $counts[$t] = $t==='donations'?count($donationRows):($t==='donation_payments'?count($paymentRows):($t==='department_rsvps'?count($departmentRows):$db->query("SELECT COUNT(*) FROM `$t`")->fetchColumn()));
 
-$rows = $active==='donations'?$donationRows:($active==='donation_payments'?$paymentRows:($active==='conference_rsvps'?$conferenceRows:$db->query("SELECT * FROM `$active` ORDER BY created_at DESC")->fetchAll()));
+$rows = $active==='donations'?$donationRows:($active==='donation_payments'?$paymentRows:($active==='conference_rsvps'?$conferenceRows:($active==='department_rsvps'?$departmentRows:$db->query("SELECT * FROM `$active` ORDER BY created_at DESC")->fetchAll())));
 $cols = $rows ? array_keys($rows[0]) : [];
 ?>
 <!DOCTYPE html>
@@ -198,11 +199,11 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <p style="color:#94a3b8;font-size:13px;line-height:1.7;margin-bottom:18px;">Main-page and HCCF donations are shown together. Received amounts are payments collected, less recorded refunds. Yearly commitments include future monthly instalments and are not money received. Payment History lists each recorded instalment separately.</p>
     <?php if(!getenv('CCI_RAZORPAY_WEBHOOK_SECRET')): ?><p style="color:#fbbf24;font-size:13px;line-height:1.7;margin-bottom:18px;">Automatic renewal updates need the Razorpay webhook connection. Until it is configured, use Sync payments to refresh a donation from Razorpay. Set CCI_RAZORPAY_WEBHOOK_SECRET on the server and use the matching secret for the webhook at /backend/api/donations/cci-fund.php?action=webhook.</p><?php endif; ?>
   <?php endif; ?>
-  <?php if ($active === 'conference_rsvps'): ?>
-    <p style="color:#cbd5e1;font-size:14px;line-height:1.8;margin-bottom:18px;"><strong>Telangana Stakeholder Conference · 10 January 2027</strong><br>
-      Attending: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='attending')) ?> &nbsp;·&nbsp;
-      Unable to attend: <?= count(array_filter($conferenceRows, fn($r)=>$r['attendance']==='declined')) ?> &nbsp;·&nbsp;
-      Total responses: <?= count($conferenceRows) ?> &nbsp;·&nbsp; Department invitation responses: <?= count($departmentRows) ?><br><small>Invitees confirm they received an invitation. The unlisted link does not verify identity or invitation ownership. Timestamps are UTC.</small>
+  <?php if (in_array($active, ['conference_rsvps','department_rsvps'], true)): $summaryRows=$active==='department_rsvps'?$departmentRows:$conferenceRows; ?>
+    <p style="color:#cbd5e1;font-size:14px;line-height:1.8;margin-bottom:18px;"><strong><?= $active==='department_rsvps'?'Department invitation RSVPs':'Telangana Stakeholder Conference RSVPs' ?> · 10 January 2027</strong><br>
+      Attending: <?= count(array_filter($summaryRows, fn($r)=>$r['attendance']==='attending')) ?> &nbsp;·&nbsp;
+      Unable to attend: <?= count(array_filter($summaryRows, fn($r)=>$r['attendance']==='declined')) ?> &nbsp;·&nbsp;
+      Total responses: <?= count($summaryRows) ?><br><small><?= $active==='department_rsvps'?'Department invitees confirm they received an invitation. ':'' ?>Timestamps are UTC.</small>
     </p>
   <?php endif; ?>
   <div class="toolbar">
@@ -212,7 +213,7 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <div class="toolbar-right">
       <a href="?tab=<?= $active ?>" class="btn btn-refresh">↻ Refresh</a>
       <a href="?export=<?= $active ?>" class="btn btn-export">⬇ Export CSV</a>
-      <?php if (!empty($rows) && !in_array($active,['donations','donation_payments'],true)): ?>
+      <?php if (!empty($rows) && !in_array($active,['donations','donation_payments','department_rsvps'],true)): ?>
         <button class="btn btn-delete-sel" id="btnStartSelect" onclick="startSelect()">🗑 Delete Selected</button>
         <button class="btn btn-confirm-del" id="btnConfirmDel" onclick="confirmDeleteSelected()">Delete (<span id="selCount">0</span>)</button>
         <button class="btn btn-cancel-sel"  id="btnCancelSel"  onclick="cancelSelect()">Cancel</button>
@@ -225,7 +226,7 @@ $cols = $rows ? array_keys($rows[0]) : [];
     <div class="empty">No records yet</div>
   <?php else: ?>
     <form method="POST" id="deleteForm">
-      <?php if(in_array($active,['donations','conference_rsvps'],true)): ?><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>"><?php endif; ?>
+      <?php if(in_array($active,['donations','conference_rsvps','department_rsvps'],true)): ?><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['donation_csrf']) ?>"><?php endif; ?>
       <input type="hidden" name="delete_table" value="<?= $active ?>">
       <div class="table-wrap">
         <table>

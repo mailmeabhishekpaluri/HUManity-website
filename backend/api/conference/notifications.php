@@ -15,7 +15,7 @@ function conferenceNotifications(array $saved, array $data, array &$state, ?call
     $invite = $isDepartment ? '' : 'https://wa.me/?text='.rawurlencode(($yes ? 'I’m attending the ' : 'I’d like to invite you to the ').$title." at T-Works, Hyderabad on Sunday, 10 January 2027, from 9 a.m. until lunch. I’m supporting HUManity Foundation’s work with rural childcare homes (orphanages) in Telangana. Your network could help these homes find lasting support. Would you like to join?\n\nPlease RSVP here: ".$base.'/conference-registration/');
     $heading = $yes ? 'Your RSVP is confirmed' : 'Thank you for letting us know';
     $copy = $isDepartment
-        ? ($yes ? 'Your department RSVP has been recorded. We look forward to welcoming district teams and child-care partners at T-Works.' : 'We’ve recorded that you won’t be able to attend. Thank you for taking the time to reply.')
+        ? ($yes ? 'Your department RSVP has been recorded. We look forward to welcoming district teams and child-care partners at T-Works. Your calendar invitation will arrive separately.' : 'We’ve recorded that you won’t be able to attend. Thank you for taking the time to reply.')
         : ($yes ? 'We look forward to meeting you and the teams from 10 childcare institutions across 10 districts of Telangana. Your calendar invitation will arrive separately.' : 'We’ve recorded that you won’t be able to attend. Thank you for taking the time to reply.');
     $name = htmlspecialchars($data['fullName'],ENT_QUOTES,'UTF-8');
     $scheduleHtml = $isDepartment ? '9 a.m.–5 p.m. IST · Breakfast, conference, lunch &amp; afternoon facilitation (2–5 p.m.)' : '9 a.m.–2 p.m. IST · Breakfast, conference, high tea and lunch<br>2–5 p.m. IST · Optional Agency Building Workshop';
@@ -36,8 +36,9 @@ HTML;
     $inviteText = $invite ? "\nInvite someone on WhatsApp: $invite" : '';
     $guestText = "Dear ".$data['fullName'].",\n$copy\n$title\nSunday, 10 January 2027, $scheduleText\nT-Works, Raidurgam, Hyderabad\n$map\nReference: $ref$inviteText\nHUManity Foundation";
     $guest=['from'=>$from,'to'=>[$data['email']],'subject'=>$heading.' | HUManity Foundation · 10 January 2027','html'=>$html,'text'=>$guestText];
+    $adminTab=$isDepartment?'department_rsvps':'conference_rsvps';
     $admin=['from'=>$from,'to'=>[RSVP_HOST],'subject'=>($isDepartment?'New department invitation RSVP':'New conference RSVP')." · $status · $ref",
-        'text'=>"$title\n$status · $ref\n".implode("\n",[$data['fullName'],$data['organisation'],$data['designation'],$data['cityDistrict'],$data['email'],$data['phone']])."\n\n$base/backend/admin.php?tab=conference_rsvps"];
+        'text'=>"$title\n$status · $ref\n".implode("\n",[$data['fullName'],$data['organisation'],$data['designation'],$data['cityDistrict'],$data['email'],$data['phone']])."\n\n$base/backend/admin.php?tab=$adminTab"];
     $state['admin'] ??= $admin;
     $identity=hash('sha256',$data['email'].'|'.$status);
     if (($state['identity']??null)!==$identity) {
